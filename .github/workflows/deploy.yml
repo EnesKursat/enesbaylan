@@ -1,0 +1,39 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Pages'e yayın için gereken en az izinler
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Aynı anda tek yayın; yeni bir push, sıradaki eski yayının yerini alır
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v5
+
+      - name: Pages'i hazırla
+        uses: actions/configure-pages@v5
+
+      - name: Yalnızca site/ klasörünü paketle
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+      - name: Yayına al
+        id: deployment
+        uses: actions/deploy-pages@v4
